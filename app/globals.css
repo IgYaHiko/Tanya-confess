@@ -1,26 +1,104 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #210d15;
+  --foreground: #f8efe6;
+  --surface: #541525;
+  --primary: #a62d46;
+  --accent: #d8b486;
+  --muted: #e7b5b8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-surface: var(--surface);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-heading: var(--font-cormorant);
+  --font-handwriting: var(--font-dancing);
+  --font-body: var(--font-inter);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #421725 0%,
+    #210d15 65%
+  );
+
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
+  min-height: 100dvh;
+}
+::selection {
+  background: var(--primary);
+  color: var(--foreground);
+}
+
+/* Snowfall animation */
+
+.snowflake {
+  position: absolute;
+  top: -10px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+
+  50% {
+    transform: translate3d(25px, 50vh, 0);
+  }
+
+  100% {
+    transform: translate3d(-15px, 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Christmas lights */
+
+.christmas-bulb {
+  animation-name: christmas-glow;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes christmas-glow {
+  0% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.75;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-bulb {
+    animation: none;
+    opacity: 1;
+  }
 }
