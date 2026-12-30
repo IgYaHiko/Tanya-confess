@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -13,20 +14,29 @@ import Snowfall from "@/components/effects/snowfalls";
 
 import MusicPlayer from "@/components/controls/MusicPlayer";
 import SettingsMenu from "@/components/controls/SettingsMenu";
+import MenuTutorial from "@/components/controls/MenuTutorial";
 
 import useLocalStorage from "@/hooks/useLocalStorage";
 import useMusic from "@/hooks/useMusic";
 import useSound from "@/hooks/useSound";
+
+/* =====================================
+   EXPERIENCE CONTEXT
+===================================== */
 
 interface ExperienceContextType {
   playSound: ReturnType<typeof useSound>["playSound"];
 }
 
 const ExperienceContext =
-  createContext<ExperienceContextType | null>(null);
+  createContext<ExperienceContextType | null>(
+    null
+  );
 
 export const useExperience = () => {
-  const context = useContext(ExperienceContext);
+  const context = useContext(
+    ExperienceContext
+  );
 
   if (!context) {
     throw new Error(
@@ -37,6 +47,10 @@ export const useExperience = () => {
   return context;
 };
 
+/* =====================================
+   GLOBAL EXPERIENCE PROVIDER
+===================================== */
+
 export default function ExperienceProvider({
   children,
 }: {
@@ -44,50 +58,128 @@ export default function ExperienceProvider({
 }) {
   const pathname = usePathname();
 
-  const [snowEnabled, setSnowEnabled, snowLoaded] =
-    useLocalStorage("december-snow", true);
+  const menuRef =
+    useRef<HTMLDivElement>(null);
 
-  const [soundEnabled, setSoundEnabled, soundLoaded] =
-    useLocalStorage("december-sound", true);
+  /* =====================================
+     PERSISTENT SETTINGS
+  ===================================== */
+
+  const [
+    snowEnabled,
+    setSnowEnabled,
+    snowLoaded,
+  ] = useLocalStorage(
+    "december-snow",
+    true
+  );
+
+  const [
+    soundEnabled,
+    setSoundEnabled,
+    soundLoaded,
+  ] = useLocalStorage(
+    "december-sound",
+    true
+  );
+
+  /* First-time menu tutorial */
+
+  const [
+    menuTutorialSeen,
+    setMenuTutorialSeen,
+    menuTutorialLoaded,
+  ] = useLocalStorage(
+    "december-menu-tutorial",
+    false
+  );
+
+  /* =====================================
+     MUSIC AND SOUND
+  ===================================== */
 
   const music = useMusic();
 
-  const { playSound } = useSound(soundEnabled);
+  const { playSound } =
+    useSound(soundEnabled);
 
-  /* Disable background playlist on voice-note route */
+  /* =====================================
+     ROUTE CONDITIONS
+  ===================================== */
 
-  const isVoiceNotePage = pathname === "/proposal";
+  const isLandingPage =
+    pathname === "/";
+
+  const isVoiceNotePage =
+    pathname === "/proposal";
+
+  const showMenuTutorial =
+    isLandingPage &&
+    menuTutorialLoaded &&
+    !menuTutorialSeen;
+
+  /* =====================================
+     TUTORIAL CONTROLS
+  ===================================== */
+
+  const dismissMenuTutorial = () => {
+    setMenuTutorialSeen(true);
+  };
+
+  const handleMenuClick = () => {
+    /* Mark tutorial as completed */
+
+    if (
+      isLandingPage &&
+      !menuTutorialSeen
+    ) {
+      dismissMenuTutorial();
+    }
+
+    playSound("click", 0.25);
+  };
+
+  /* =====================================
+     LOADING STATE
+  ===================================== */
 
   const isReady =
     snowLoaded &&
     soundLoaded &&
-    music.isLoaded;
+    music.isLoaded &&
+    menuTutorialLoaded;
 
   if (!isReady) {
     return (
       <main className="min-h-dvh flex items-center justify-center">
-
         <p className="font-handwriting text-muted text-2xl animate-pulse">
           A little December magic ♡
         </p>
-
       </main>
     );
   }
 
-  return (
-    <ExperienceContext.Provider value={{ playSound }}>
+  /* =====================================
+     MAIN EXPERIENCE
+  ===================================== */
 
+  return (
+    <ExperienceContext.Provider
+      value={{ playSound }}
+    >
       <main className="relative min-h-dvh overflow-hidden">
 
-        {/* Global effects */}
+        {/* Global snowfall */}
 
         {snowEnabled && <Snowfall />}
 
+        {/* Christmas decorations */}
+
         <ChristmasLights />
 
-        {/* Background music */}
-        {/* Unmount during the voice confession */}
+        {/* =====================================
+            BACKGROUND MUSIC PLAYER
+        ===================================== */}
 
         {!isVoiceNotePage && (
           <MusicPlayer
@@ -101,36 +193,64 @@ export default function ExperienceProvider({
           />
         )}
 
-        {/* Global settings */}
+        {/* =====================================
+            GLOBAL SETTINGS MENU
+        ===================================== */}
 
-        <SettingsMenu
-          snowEnabled={snowEnabled}
-          musicEnabled={music.musicEnabled}
-          soundEnabled={soundEnabled}
-          onToggleSnow={() => {
-            playSound("toggle");
+        <div
+          ref={menuRef}
+          className="contents"
+        >
+          <SettingsMenu
+            snowEnabled={snowEnabled}
+            musicEnabled={
+              music.musicEnabled
+            }
+            soundEnabled={soundEnabled}
+            onToggleSnow={() => {
+              playSound("toggle");
 
-            setSnowEnabled((previous) => !previous);
-          }}
-          onToggleMusic={() => {
-            playSound("toggle");
+              setSnowEnabled(
+                (previous) => !previous
+              );
+            }}
+            onToggleMusic={() => {
+              playSound("toggle");
 
-            music.toggleMusic();
-          }}
-          onToggleSound={() => {
-            setSoundEnabled((previous) => !previous);
-          }}
-          onMenuClick={() => {
-            playSound("click");
-          }}
-        />
+              music.toggleMusic();
+            }}
+            onToggleSound={() => {
+              setSoundEnabled(
+                (previous) => !previous
+              );
+            }}
+            onMenuClick={handleMenuClick}
+          />
+        </div>
 
-        {/* Current route */}
+        {/* =====================================
+            FIRST-TIME MENU TUTORIAL
+        ===================================== */}
+
+        {isLandingPage && (
+          <MenuTutorial
+            visible={showMenuTutorial}
+            menuRef={menuRef}
+            onDismiss={() => {
+              dismissMenuTutorial();
+
+              playSound("click", 0.2);
+            }}
+          />
+        )}
+
+        {/* =====================================
+            CURRENT ROUTE
+        ===================================== */}
 
         {children}
 
       </main>
-
     </ExperienceContext.Provider>
   );
 }
