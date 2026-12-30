@@ -1186,7 +1186,7 @@ export default function Landing({
           {/* Subtitle */}
 
           <p className="shrink-0 font-handwriting pb-2 text-[clamp(1rem,2.8dvh,1.8rem)] text-muted leading-tight max-w-sm">
-            not only becasue i'm trying to impress you becaue i love you most. fix thr grammer
+            Not just because I’m trying to impress you, but because I love you more than anything. ❤️
           </p>
 
           {/* Adaptive envelope */}
