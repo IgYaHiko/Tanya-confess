@@ -11,6 +11,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 
+import GithubLink from "@/components/controls/GithubLink";
+
 interface LandingProps {
   onOpen: () => void;
 }
@@ -31,41 +33,26 @@ const SantaClaus = () => {
       {/* Ground shadow */}
 
       <ellipse
-        cx="95"
-        cy="183"
-        rx="65"
-        ry="6"
-        fill="#000"
-        opacity="0.15"
+        cx="95" cy="183" rx="65" ry="6"
+        fill="#000" opacity="0.15"
       />
 
       {/* Boots */}
 
       <rect
-        x="55"
-        y="153"
-        width="30"
-        height="29"
-        rx="8"
-        fill="#39252d"
+        x="55" y="153" width="30" height="29"
+        rx="8" fill="#39252d"
       />
 
       <rect
-        x="105"
-        y="153"
-        width="30"
-        height="29"
-        rx="8"
-        fill="#39252d"
+        x="105" y="153" width="30" height="29"
+        rx="8" fill="#39252d"
       />
 
       {/* Santa's body */}
 
       <ellipse
-        cx="95"
-        cy="129"
-        rx="48"
-        ry="44"
+        cx="95" cy="129" rx="48" ry="44"
         fill="#a62d46"
       />
 
@@ -93,32 +80,20 @@ const SantaClaus = () => {
       {/* Belt */}
 
       <rect
-        x="49"
-        y="140"
-        width="92"
-        height="14"
-        rx="5"
-        fill="#39252d"
+        x="49" y="140" width="92" height="14"
+        rx="5" fill="#39252d"
       />
 
       {/* Golden belt buckle */}
 
       <rect
-        x="84"
-        y="137"
-        width="22"
-        height="20"
-        rx="3"
-        fill="#d8b486"
+        x="84" y="137" width="22" height="20"
+        rx="3" fill="#d8b486"
       />
 
       <rect
-        x="90"
-        y="142"
-        width="10"
-        height="10"
-        rx="1"
-        fill="#39252d"
+        x="90" y="142" width="10" height="10"
+        rx="1" fill="#39252d"
       />
 
       {/* Right arm */}
@@ -132,9 +107,7 @@ const SantaClaus = () => {
       />
 
       <circle
-        cx="143"
-        cy="149"
-        r="12"
+        cx="143" cy="149" r="12"
         fill="#f8efe6"
       />
 
@@ -144,9 +117,7 @@ const SantaClaus = () => {
         animate={
           reduceMotion
             ? { rotate: 0 }
-            : {
-                rotate: [-10, 15, -10],
-              }
+            : { rotate: [-10, 15, -10] }
         }
         transition={{
           duration: 1.6,
@@ -167,27 +138,17 @@ const SantaClaus = () => {
         />
 
         <rect
-          x="8"
-          y="64"
-          width="24"
-          height="13"
-          rx="5"
-          fill="#f8efe6"
+          x="8" y="64" width="24" height="13"
+          rx="5" fill="#f8efe6"
         />
 
         <ellipse
-          cx="19"
-          cy="59"
-          rx="12"
-          ry="15"
+          cx="19" cy="59" rx="12" ry="15"
           fill="#dca0a1"
         />
 
         <ellipse
-          cx="30"
-          cy="65"
-          rx="6"
-          ry="9"
+          cx="30" cy="65" rx="6" ry="9"
           fill="#dca0a1"
           transform="rotate(25 30 65)"
         />
@@ -199,9 +160,7 @@ const SantaClaus = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                rotate: [-2, 2, -2],
-              }
+            : { rotate: [-2, 2, -2] }
         }
         transition={{
           duration: 3,
@@ -216,26 +175,19 @@ const SantaClaus = () => {
         {/* Ears */}
 
         <circle
-          cx="55"
-          cy="65"
-          r="11"
+          cx="55" cy="65" r="11"
           fill="#eab99e"
         />
 
         <circle
-          cx="135"
-          cy="65"
-          r="11"
+          cx="135" cy="65" r="11"
           fill="#eab99e"
         />
 
         {/* Face */}
 
         <ellipse
-          cx="95"
-          cy="65"
-          rx="43"
-          ry="39"
+          cx="95" cy="65" rx="43" ry="39"
           fill="#f1c9ae"
         />
 
@@ -296,9 +248,7 @@ const SantaClaus = () => {
           animate={
             reduceMotion
               ? {}
-              : {
-                  scaleY: [1, 1, 0.08, 1, 1],
-                }
+              : { scaleY: [1, 1, 0.08, 1, 1] }
           }
           transition={{
             duration: 4,
@@ -311,32 +261,22 @@ const SantaClaus = () => {
           }}
         >
           <ellipse
-            cx="77"
-            cy="60"
-            rx="4"
-            ry="6"
+            cx="77" cy="60" rx="4" ry="6"
             fill="#56363c"
           />
 
           <ellipse
-            cx="113"
-            cy="60"
-            rx="4"
-            ry="6"
+            cx="113" cy="60" rx="4" ry="6"
             fill="#56363c"
           />
 
           <circle
-            cx="78"
-            cy="58"
-            r="1.3"
+            cx="78" cy="58" r="1.3"
             fill="#ffffff"
           />
 
           <circle
-            cx="114"
-            cy="58"
-            r="1.3"
+            cx="114" cy="58" r="1.3"
             fill="#ffffff"
           />
         </motion.g>
@@ -344,30 +284,19 @@ const SantaClaus = () => {
         {/* Blushing cheeks */}
 
         <ellipse
-          cx="65"
-          cy="71"
-          rx="9"
-          ry="5"
-          fill="#de9399"
-          opacity="0.7"
+          cx="65" cy="71" rx="9" ry="5"
+          fill="#de9399" opacity="0.7"
         />
 
         <ellipse
-          cx="125"
-          cy="71"
-          rx="9"
-          ry="5"
-          fill="#de9399"
-          opacity="0.7"
+          cx="125" cy="71" rx="9" ry="5"
+          fill="#de9399" opacity="0.7"
         />
 
         {/* Nose */}
 
         <ellipse
-          cx="95"
-          cy="70"
-          rx="9"
-          ry="7"
+          cx="95" cy="70" rx="9" ry="7"
           fill="#d99991"
         />
 
@@ -420,12 +349,8 @@ const SantaClaus = () => {
         {/* Hat trim */}
 
         <rect
-          x="48"
-          y="30"
-          width="94"
-          height="18"
-          rx="9"
-          fill="#f8efe6"
+          x="48" y="30" width="94" height="18"
+          rx="9" fill="#f8efe6"
         />
 
         {/* Hat pom-pom */}
@@ -438,9 +363,7 @@ const SantaClaus = () => {
           animate={
             reduceMotion
               ? {}
-              : {
-                  y: [0, -2, 0],
-                }
+              : { y: [0, -2, 0] }
           }
           transition={{
             duration: 2,
@@ -468,12 +391,8 @@ const Snowman = () => {
       {/* Ground snow */}
 
       <ellipse
-        cx="90"
-        cy="183"
-        rx="72"
-        ry="7"
-        fill="#f8efe6"
-        opacity="0.15"
+        cx="90" cy="183" rx="72" ry="7"
+        fill="#f8efe6" opacity="0.15"
       />
 
       {/* Left twig arm */}
@@ -482,9 +401,7 @@ const Snowman = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                rotate: [-5, 8, -5],
-              }
+            : { rotate: [-5, 8, -5] }
         }
         transition={{
           duration: 3,
@@ -512,9 +429,7 @@ const Snowman = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                rotate: [0, -10, 0],
-              }
+            : { rotate: [0, -10, 0] }
         }
         transition={{
           duration: 2.5,
@@ -539,27 +454,19 @@ const Snowman = () => {
       {/* Snow body */}
 
       <ellipse
-        cx="90"
-        cy="137"
-        rx="53"
-        ry="45"
+        cx="90" cy="137" rx="53" ry="45"
         fill="#e5dcd7"
       />
 
       <ellipse
-        cx="81"
-        cy="131"
-        rx="42"
-        ry="38"
+        cx="81" cy="131" rx="42" ry="38"
         fill="#f8efe6"
       />
 
       {/* Head */}
 
       <circle
-        cx="90"
-        cy="71"
-        r="41"
+        cx="90" cy="71" r="41"
         fill="#f8efe6"
       />
 
@@ -580,9 +487,7 @@ const Snowman = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                scaleY: [1, 1, 0.05, 1, 1],
-              }
+            : { scaleY: [1, 1, 0.05, 1, 1] }
         }
         transition={{
           duration: 4.5,
@@ -595,16 +500,12 @@ const Snowman = () => {
         }}
       >
         <circle
-          cx="76"
-          cy="68"
-          r="4"
+          cx="76" cy="68" r="4"
           fill="#39252d"
         />
 
         <circle
-          cx="104"
-          cy="68"
-          r="4"
+          cx="104" cy="68" r="4"
           fill="#39252d"
         />
       </motion.g>
@@ -625,18 +526,12 @@ const Snowman = () => {
       {/* Blushing cheeks */}
 
       <ellipse
-        cx="62"
-        cy="81"
-        rx="8"
-        ry="4"
+        cx="62" cy="81" rx="8" ry="4"
         fill="#e7b5b8"
       />
 
       <ellipse
-        cx="116"
-        cy="78"
-        rx="7"
-        ry="4"
+        cx="116" cy="78" rx="7" ry="4"
         fill="#e7b5b8"
       />
 
@@ -654,38 +549,23 @@ const Snowman = () => {
 
       <g transform="rotate(-8 90 38)">
         <rect
-          x="57"
-          y="4"
-          width="66"
-          height="36"
-          rx="5"
-          fill="#39252d"
+          x="57" y="4" width="66" height="36"
+          rx="5" fill="#39252d"
         />
 
         <rect
-          x="57"
-          y="26"
-          width="66"
-          height="10"
+          x="57" y="26" width="66" height="10"
           fill="#a62d46"
         />
 
         <rect
-          x="44"
-          y="35"
-          width="92"
-          height="12"
-          rx="5"
-          fill="#39252d"
+          x="44" y="35" width="92" height="12"
+          rx="5" fill="#39252d"
         />
 
         <rect
-          x="100"
-          y="27"
-          width="12"
-          height="8"
-          rx="2"
-          fill="#d8b486"
+          x="100" y="27" width="12" height="8"
+          rx="2" fill="#d8b486"
         />
       </g>
 
@@ -705,9 +585,7 @@ const Snowman = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                rotate: [-3, 6, -3],
-              }
+            : { rotate: [-3, 6, -3] }
         }
         transition={{
           duration: 2.5,
@@ -720,12 +598,8 @@ const Snowman = () => {
         }}
       >
         <rect
-          x="108"
-          y="106"
-          width="21"
-          height="47"
-          rx="4"
-          fill="#a62d46"
+          x="108" y="106" width="21" height="47"
+          rx="4" fill="#a62d46"
         />
 
         <path
@@ -775,28 +649,17 @@ const ChristmasGifts = () => {
       {/* Small gift */}
 
       <rect
-        x="5"
-        y="43"
-        width="45"
-        height="39"
-        rx="3"
-        fill="#722f37"
+        x="5" y="43" width="45" height="39"
+        rx="3" fill="#722f37"
       />
 
       <rect
-        x="2"
-        y="39"
-        width="51"
-        height="10"
-        rx="2"
-        fill="#a62d46"
+        x="2" y="39" width="51" height="10"
+        rx="2" fill="#a62d46"
       />
 
       <rect
-        x="24"
-        y="39"
-        width="7"
-        height="43"
+        x="24" y="39" width="7" height="43"
         fill="#d8b486"
       />
 
@@ -810,28 +673,17 @@ const ChristmasGifts = () => {
       {/* Large gift */}
 
       <rect
-        x="52"
-        y="29"
-        width="62"
-        height="53"
-        rx="4"
-        fill="#e7b5b8"
+        x="52" y="29" width="62" height="53"
+        rx="4" fill="#e7b5b8"
       />
 
       <rect
-        x="48"
-        y="24"
-        width="70"
-        height="13"
-        rx="3"
-        fill="#f5d5d6"
+        x="48" y="24" width="70" height="13"
+        rx="3" fill="#f5d5d6"
       />
 
       <rect
-        x="78"
-        y="24"
-        width="10"
-        height="58"
+        x="78" y="24" width="10" height="58"
         fill="#a62d46"
       />
 
@@ -844,9 +696,7 @@ const ChristmasGifts = () => {
       />
 
       <circle
-        cx="83"
-        cy="25"
-        r="5"
+        cx="83" cy="25" r="5"
         fill="#a62d46"
       />
     </svg>
@@ -946,9 +796,7 @@ const VintageEnvelope = () => {
       animate={
         reduceMotion
           ? {}
-          : {
-              y: [0, -7, 0],
-            }
+          : { y: [0, -7, 0] }
       }
       transition={{
         duration: 3,
@@ -1052,9 +900,7 @@ const VintageEnvelope = () => {
         animate={
           reduceMotion
             ? {}
-            : {
-                scale: [1, 1.05, 1],
-              }
+            : { scale: [1, 1.05, 1] }
         }
         transition={{
           duration: 2.5,
@@ -1309,8 +1155,6 @@ export default function Landing({
           bottom: "clamp(75px, 15dvh, 130px)",
         }}
       >
-        {/* Everything scales within the available space */}
-
         <motion.div
           initial={{
             opacity: 0,
@@ -1341,13 +1185,13 @@ export default function Landing({
 
           {/* Subtitle */}
 
-          <p className="shrink-0 font-handwriting text-[clamp(1rem,2.8dvh,1.8rem)] text-muted leading-tight max-w-sm">
-            Wrapped in snow and unspoken feelings.
+          <p className="shrink-0 font-handwriting pb-2 text-[clamp(1rem,2.8dvh,1.8rem)] text-muted leading-tight max-w-sm">
+            not only becasue i'm trying to impress you becaue i love you most. fix thr grammer
           </p>
 
           {/* Adaptive envelope */}
 
-          <div className="flex-1 min-h-0 w-full flex items-center justify-center">
+          <div className="flex-1 min-h-0 w-full  flex items-center justify-center">
             <motion.button
               type="button"
               onClick={onOpen}
@@ -1396,6 +1240,12 @@ export default function Landing({
           </p>
         </motion.div>
       </div>
+
+      {/* =====================================
+          GITHUB CONTRIBUTION LINK
+      ===================================== */}
+
+      <GithubLink />
 
       {/* =====================================
           SHORT SCREEN RESPONSIVE ADJUSTMENTS
