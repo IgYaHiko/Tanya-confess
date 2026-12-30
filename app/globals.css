@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* =====================================
+   GLOBAL THEME
+===================================== */
+
 :root {
   --background: #210d15;
   --foreground: #f8efe6;
@@ -7,6 +11,8 @@
   --primary: #a62d46;
   --accent: #d8b486;
   --muted: #e7b5b8;
+
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -22,33 +28,140 @@
   --font-body: var(--font-inter);
 }
 
+
+/* =====================================
+   ROOT DOCUMENT & VIEWPORT
+===================================== */
+
+html {
+  width: 100%;
+  min-height: 100%;
+
+  background-color: var(--background);
+  color: var(--foreground);
+
+  overscroll-behavior: none;
+  overflow-x: clip;
+
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: radial-gradient(
+  margin: 0;
+  padding: 0;
+
+  width: 100%;
+
+  /* Viewport fallback for older browsers */
+
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  /* Prevent white background during overscroll */
+
+  background-color: var(--background);
+
+  background-image: radial-gradient(
     ellipse at 50% 0%,
     #421725 0%,
     #210d15 65%
   );
 
+  background-repeat: no-repeat;
+  background-size: 100% 100vh;
   background-attachment: fixed;
+
   color: var(--foreground);
   font-family: var(--font-inter), sans-serif;
-  min-height: 100dvh;
+
+  overflow-x: clip;
+  overscroll-behavior: none;
 }
+
+
+/* =====================================
+   MOBILE BROWSER OPTIMIZATION
+===================================== */
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  body {
+    /*
+      Fixed background attachments can cause
+      rendering issues on mobile Safari.
+    */
+
+    background-attachment: scroll;
+
+    background-size: 100% 100vh;
+    background-size: 100% 100dvh;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+}
+
+
+/* =====================================
+   TEXT SELECTION
+===================================== */
+
 ::selection {
   background: var(--primary);
   color: var(--foreground);
 }
 
-/* Snowfall animation */
+
+/* =====================================
+   INTERACTION & ACCESSIBILITY
+===================================== */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/*
+  Prevent automatic zoom when focusing
+  text inputs on iOS Safari.
+*/
+
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+
+/* =====================================
+   SNOWFALL ANIMATION
+===================================== */
 
 .snowflake {
   position: absolute;
   top: -10px;
+
   background-color: #ffffff;
   border-radius: 50%;
+
+  pointer-events: none;
+
   animation-name: snowfall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
+
   box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
 }
 
@@ -73,9 +186,14 @@ body {
   }
 }
 
-/* Christmas lights */
+
+/* =====================================
+   CHRISTMAS LIGHTS
+===================================== */
 
 .christmas-bulb {
+  pointer-events: none;
+
   animation-name: christmas-glow;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -104,9 +222,13 @@ body {
 }
 
 
-/* Apple-inspired glass music player */
+/* =====================================
+   APPLE-INSPIRED GLASS MUSIC PLAYER
+===================================== */
 
 .music-glass {
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
 
   background: linear-gradient(
@@ -119,7 +241,6 @@ body {
   -webkit-backdrop-filter: blur(32px) saturate(180%);
 
   border: 1px solid rgba(255, 255, 255, 0.2);
-
   border-radius: 24px;
 
   box-shadow:
@@ -130,6 +251,17 @@ body {
 
 .music-glass button {
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Reduce backdrop-filter rendering cost on mobile */
+
+@media (max-width: 767px) {
+  .music-glass {
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+    border-radius: 20px;
+  }
 }
 
 
@@ -157,7 +289,17 @@ body {
     inset 0 0 45px rgba(140, 100, 65, 0.12);
 
   color: #56363c;
+
+  /* Preserve handwriting layout */
+
+  min-width: 0;
+  overflow-wrap: break-word;
 }
+
+
+/* =====================================
+   VINTAGE WAX SEAL
+===================================== */
 
 .wax-seal {
   background: radial-gradient(
