@@ -102,3 +102,75 @@ body {
     opacity: 1;
   }
 }
+
+
+/* Apple-inspired glass music player */
+
+.music-glass {
+  max-width: 100%;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.04)
+  );
+
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  border-radius: 24px;
+
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.2),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+}
+
+.music-glass button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =====================================
+   VINTAGE CONFESSION LETTER
+===================================== */
+
+.confession-paper {
+  background-color: #f5e6d0;
+
+  background-image:
+    radial-gradient(
+      ellipse at center,
+      #fff5e5 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      135deg,
+      #f8efdf,
+      #e5ceb0
+    );
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.35),
+    inset 0 0 45px rgba(140, 100, 65, 0.12);
+
+  color: #56363c;
+}
+
+.wax-seal {
+  background: radial-gradient(
+    circle at 35% 25%,
+    #b45765,
+    #722f37 65%,
+    #49151e
+  );
+
+  border: 3px solid #963d4b;
+
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.15),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.2);
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ExperienceProvider from "@/components/providers/ExperienceProvider";
 
 import {
   Cormorant_Garamond,
@@ -37,10 +38,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${cormorant.variable} ${dancing.variable} ${inter.variable} antialiased`}
-      >
-        {children}
-      </body>
+  className={`${cormorant.variable} ${dancing.variable} ${inter.variable} antialiased`}
+>
+  <ExperienceProvider>
+    {children}
+  </ExperienceProvider>
+</body>
     </html>
   );
 }

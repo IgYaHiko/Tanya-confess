@@ -48,23 +48,32 @@ const useSound = (enabled: boolean = true) => {
     }
   }, [enabled]);
 
-  const playSound = useCallback(
-    (sound: SoundType, volume: number = 0.35) => {
-      if (!enabled) return;
+ 
+const playSound = useCallback(
+  (sound: SoundType, volume: number = 0.35) => {
+    if (!enabled) return;
 
-      const audio = audioCache.current[sound];
+    const audio = audioCache.current[sound];
+    if (!audio) return;
 
-      if (!audio) return;
+    audio.currentTime = 0;
+    audio.volume = Math.min(1, Math.max(0, volume));
 
-      audio.currentTime = 0;
-      audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch((error) => {
+      console.warn("Sound playback failed:", error);
+    });
 
-      audio.play().catch((error) => {
-        console.warn("Sound playback failed:", error);
-      });
-    },
-    [enabled]
-  );
+    // Limit only select.mp3 to 500ms
+    if (sound === "select") {
+      setTimeout(() => {
+        audio.pause();
+        audio.currentTime = 0;
+      }, 500);
+    }
+  },
+  [enabled]
+);
+
 
   return { playSound };
 };
