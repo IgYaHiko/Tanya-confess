@@ -6,8 +6,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { usePathname } from "next/navigation";
+
 import ChristmasLights from "@/components/effects/ChristmasLights";
 import Snowfall from "@/components/effects/snowfalls";
+
 import MusicPlayer from "@/components/controls/MusicPlayer";
 import SettingsMenu from "@/components/controls/SettingsMenu";
 
@@ -39,6 +42,8 @@ export default function ExperienceProvider({
 }: {
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
   const [snowEnabled, setSnowEnabled, snowLoaded] =
     useLocalStorage("december-snow", true);
 
@@ -49,6 +54,10 @@ export default function ExperienceProvider({
 
   const { playSound } = useSound(soundEnabled);
 
+  /* Disable background playlist on voice-note route */
+
+  const isVoiceNotePage = pathname === "/proposal";
+
   const isReady =
     snowLoaded &&
     soundLoaded &&
@@ -57,9 +66,11 @@ export default function ExperienceProvider({
   if (!isReady) {
     return (
       <main className="min-h-dvh flex items-center justify-center">
+
         <p className="font-handwriting text-muted text-2xl animate-pulse">
           A little December magic ♡
         </p>
+
       </main>
     );
   }
@@ -69,24 +80,28 @@ export default function ExperienceProvider({
 
       <main className="relative min-h-dvh overflow-hidden">
 
-        {/* Global background effects */}
+        {/* Global effects */}
 
         {snowEnabled && <Snowfall />}
 
         <ChristmasLights />
 
-        {/* Persistent music player */}
+        {/* Background music */}
+        {/* Unmount during the voice confession */}
 
-        <MusicPlayer
-          enabled={music.musicEnabled}
-          isExpanded={music.isExpanded}
-          onToggleExpanded={() => {
-            playSound("click", 0.25);
-            music.toggleExpanded();
-          }}
-        />
+        {!isVoiceNotePage && (
+          <MusicPlayer
+            enabled={music.musicEnabled}
+            isExpanded={music.isExpanded}
+            onToggleExpanded={() => {
+              playSound("click", 0.25);
 
-        {/* Global settings menu */}
+              music.toggleExpanded();
+            }}
+          />
+        )}
+
+        {/* Global settings */}
 
         <SettingsMenu
           snowEnabled={snowEnabled}
@@ -94,19 +109,23 @@ export default function ExperienceProvider({
           soundEnabled={soundEnabled}
           onToggleSnow={() => {
             playSound("toggle");
-            setSnowEnabled((prev) => !prev);
+
+            setSnowEnabled((previous) => !previous);
           }}
           onToggleMusic={() => {
             playSound("toggle");
+
             music.toggleMusic();
           }}
           onToggleSound={() => {
-            setSoundEnabled((prev) => !prev);
+            setSoundEnabled((previous) => !previous);
           }}
-          onMenuClick={() => playSound("click")}
+          onMenuClick={() => {
+            playSound("click");
+          }}
         />
 
-        {/* Individual route content */}
+        {/* Current route */}
 
         {children}
 
