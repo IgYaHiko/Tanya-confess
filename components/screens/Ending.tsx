@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   motion,
   useReducedMotion,
@@ -11,6 +13,7 @@ import {
 } from "lucide-react";
 
 import EndingPuppies from "@/components/effects/EndingPuppies";
+import EndingResponse from "@/components/screens/EndingResponse";
 
 /* =====================================
    VINTAGE MIDNIGHT CLOCK
@@ -47,6 +50,7 @@ const MidnightClock = () => {
         role="img"
         aria-label="A symbolic clock showing eleven fifty-five"
       >
+
         {/* Outer ring */}
 
         <circle
@@ -206,6 +210,7 @@ const MidnightClock = () => {
         />
 
       </svg>
+
     </div>
   );
 };
@@ -223,6 +228,15 @@ const Ending = ({
 }: EndingProps) => {
   const reduceMotion = useReducedMotion();
 
+  /* Local letter-opening state */
+
+  const [letterOpened, setLetterOpened] =
+    useState(false);
+
+  const handleLetterOpened = () => {
+    setLetterOpened(true);
+  };
+
   return (
     <>
       <motion.section
@@ -231,8 +245,9 @@ const Ending = ({
         transition={{
           duration: reduceMotion ? 0 : 1.2,
         }}
-        className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-5 pt-24 pb-[240px] md:pb-[310px]"
+        className="relative z-10 min-h-dvh flex flex-col items-center justify-center px-5 pt-24 pb-[280px] md:pb-[340px]"
       >
+
         <div className="w-full max-w-lg mx-auto text-center">
 
           {/* Chapter title */}
@@ -284,6 +299,7 @@ const Ending = ({
             }}
             className="mt-4"
           >
+
             <div className="flex items-baseline justify-center gap-2">
 
               <h1 className="font-heading text-5xl md:text-7xl font-light tabular-nums">
@@ -299,6 +315,7 @@ const Ending = ({
             <p className="text-[9px] tracking-[0.3em] text-accent/70 mt-2">
               31 DECEMBER 2026
             </p>
+
           </motion.div>
 
           {/* Decorative divider */}
@@ -327,6 +344,7 @@ const Ending = ({
               duration: reduceMotion ? 0 : 1.2,
             }}
           >
+
             <h2 className="font-heading text-3xl md:text-5xl leading-tight">
               Between two years,
             </h2>
@@ -334,6 +352,7 @@ const Ending = ({
             <p className="font-handwriting text-3xl md:text-4xl text-muted mt-1">
               perhaps a beginning.
             </p>
+
           </motion.div>
 
           {/* Personal message */}
@@ -347,6 +366,7 @@ const Ending = ({
             }}
             className="max-w-xs md:max-w-sm mx-auto mt-5"
           >
+
             <p className="font-heading text-lg md:text-xl leading-relaxed text-foreground/80">
               Of all the ways I could begin another
               year, hearing your voice is the one
@@ -357,6 +377,7 @@ const Ending = ({
               But whatever your heart decides,
               I hope your new year is beautiful.
             </p>
+
           </motion.div>
 
           {/* Closing */}
@@ -370,6 +391,7 @@ const Ending = ({
             }}
             className="mt-5 md:mt-7"
           >
+
             <p className="font-handwriting text-2xl md:text-3xl text-accent">
               To whatever comes next. ♡
             </p>
@@ -377,6 +399,27 @@ const Ending = ({
             <p className="font-handwriting text-lg text-muted/50 mt-2">
               With love, Subhro
             </p>
+
+          </motion.div>
+
+          {/* =====================================
+              FINAL RESPONSE COMPONENT
+          ===================================== */}
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              delay: reduceMotion ? 0 : 5,
+              duration: reduceMotion ? 0 : 1,
+            }}
+            className="mt-8"
+          >
+
+            <EndingResponse
+              letterOpened={letterOpened}
+            />
+
           </motion.div>
 
           {/* Replay voice note */}
@@ -392,17 +435,23 @@ const Ending = ({
             onClick={onPrevious}
             className="inline-flex items-center gap-2 mt-6 text-[11px] text-muted/50 hover:text-muted cursor-pointer transition-colors"
           >
+
             <ArrowLeft size={13} />
 
             Hear my voice again
+
           </motion.button>
 
         </div>
+
       </motion.section>
 
       {/* Fixed bottom animated puppies */}
 
-      <EndingPuppies />
+      <EndingPuppies
+        onLetterOpened={handleLetterOpened}
+      />
+
     </>
   );
 };

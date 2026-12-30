@@ -20,23 +20,15 @@ import useLocalStorage from "@/hooks/useLocalStorage";
 import useMusic from "@/hooks/useMusic";
 import useSound from "@/hooks/useSound";
 
-/* =====================================
-   EXPERIENCE CONTEXT
-===================================== */
-
 interface ExperienceContextType {
   playSound: ReturnType<typeof useSound>["playSound"];
 }
 
 const ExperienceContext =
-  createContext<ExperienceContextType | null>(
-    null
-  );
+  createContext<ExperienceContextType | null>(null);
 
 export const useExperience = () => {
-  const context = useContext(
-    ExperienceContext
-  );
+  const context = useContext(ExperienceContext);
 
   if (!context) {
     throw new Error(
@@ -47,10 +39,6 @@ export const useExperience = () => {
   return context;
 };
 
-/* =====================================
-   GLOBAL EXPERIENCE PROVIDER
-===================================== */
-
 export default function ExperienceProvider({
   children,
 }: {
@@ -58,32 +46,41 @@ export default function ExperienceProvider({
 }) {
   const pathname = usePathname();
 
-  const menuRef =
-    useRef<HTMLDivElement>(null);
+  const isAdminPage =
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/");
 
-  /* =====================================
-     PERSISTENT SETTINGS
-  ===================================== */
+  if (isAdminPage) {
+    return <>{children}</>;
+  }
+
+  return (
+    <RomanticExperience pathname={pathname}>
+      {children}
+    </RomanticExperience>
+  );
+}
+
+function RomanticExperience({
+  children,
+  pathname,
+}: {
+  children: ReactNode;
+  pathname: string;
+}) {
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const [
     snowEnabled,
     setSnowEnabled,
     snowLoaded,
-  ] = useLocalStorage(
-    "december-snow",
-    true
-  );
+  ] = useLocalStorage("december-snow", true);
 
   const [
     soundEnabled,
     setSoundEnabled,
     soundLoaded,
-  ] = useLocalStorage(
-    "december-sound",
-    true
-  );
-
-  /* First-time menu tutorial */
+  ] = useLocalStorage("december-sound", true);
 
   const [
     menuTutorialSeen,
@@ -94,60 +91,32 @@ export default function ExperienceProvider({
     false
   );
 
-  /* =====================================
-     MUSIC AND SOUND
-  ===================================== */
-
   const music = useMusic();
 
-  const { playSound } =
-    useSound(soundEnabled);
+  const { playSound } = useSound(soundEnabled);
 
-  /* =====================================
-     ROUTE CONDITIONS
-  ===================================== */
+  const isLandingPage = pathname === "/";
 
-  const isLandingPage =
-    pathname === "/";
-
-  const isVoiceNotePage =
-    pathname === "/proposal";
+  const isVoiceNotePage = pathname === "/proposal";
 
   const showMenuTutorial =
     isLandingPage &&
     menuTutorialLoaded &&
     !menuTutorialSeen;
 
-  /* =====================================
-     TUTORIAL CONTROLS
-  ===================================== */
-
-  const dismissMenuTutorial = () => {
-    setMenuTutorialSeen(true);
-  };
-
-  const handleMenuClick = () => {
-    /* Mark tutorial as completed */
-
-    if (
-      isLandingPage &&
-      !menuTutorialSeen
-    ) {
-      dismissMenuTutorial();
-    }
-
-    playSound("click", 0.25);
-  };
-
-  /* =====================================
-     LOADING STATE
-  ===================================== */
-
   const isReady =
     snowLoaded &&
     soundLoaded &&
     music.isLoaded &&
     menuTutorialLoaded;
+
+  const handleMenuClick = () => {
+    if (isLandingPage && !menuTutorialSeen) {
+      setMenuTutorialSeen(true);
+    }
+
+    playSound("click", 0.25);
+  };
 
   if (!isReady) {
     return (
@@ -159,27 +128,14 @@ export default function ExperienceProvider({
     );
   }
 
-  /* =====================================
-     MAIN EXPERIENCE
-  ===================================== */
-
   return (
-    <ExperienceContext.Provider
-      value={{ playSound }}
-    >
-      <main className="relative min-h-dvh overflow-hidden">
+    <ExperienceContext.Provider value={{ playSound }}>
 
-        {/* Global snowfall */}
+      <main className="relative min-h-dvh overflow-hidden">
 
         {snowEnabled && <Snowfall />}
 
-        {/* Christmas decorations */}
-
         <ChristmasLights />
-
-        {/* =====================================
-            BACKGROUND MUSIC PLAYER
-        ===================================== */}
 
         {!isVoiceNotePage && (
           <MusicPlayer
@@ -187,25 +143,16 @@ export default function ExperienceProvider({
             isExpanded={music.isExpanded}
             onToggleExpanded={() => {
               playSound("click", 0.25);
-
               music.toggleExpanded();
             }}
           />
         )}
 
-        {/* =====================================
-            GLOBAL SETTINGS MENU
-        ===================================== */}
+        <div ref={menuRef} className="contents">
 
-        <div
-          ref={menuRef}
-          className="contents"
-        >
           <SettingsMenu
             snowEnabled={snowEnabled}
-            musicEnabled={
-              music.musicEnabled
-            }
+            musicEnabled={music.musicEnabled}
             soundEnabled={soundEnabled}
             onToggleSnow={() => {
               playSound("toggle");
@@ -216,7 +163,6 @@ export default function ExperienceProvider({
             }}
             onToggleMusic={() => {
               playSound("toggle");
-
               music.toggleMusic();
             }}
             onToggleSound={() => {
@@ -226,31 +172,24 @@ export default function ExperienceProvider({
             }}
             onMenuClick={handleMenuClick}
           />
-        </div>
 
-        {/* =====================================
-            FIRST-TIME MENU TUTORIAL
-        ===================================== */}
+        </div>
 
         {isLandingPage && (
           <MenuTutorial
             visible={showMenuTutorial}
             menuRef={menuRef}
             onDismiss={() => {
-              dismissMenuTutorial();
-
+              setMenuTutorialSeen(true);
               playSound("click", 0.2);
             }}
           />
         )}
 
-        {/* =====================================
-            CURRENT ROUTE
-        ===================================== */}
-
         {children}
 
       </main>
+
     </ExperienceContext.Provider>
   );
 }

@@ -28,16 +28,14 @@ import {
 
 import { voiceNote } from "@/data/voice-note";
 
+import AudioProgressSharing from "@/components/controls/AudioProgressSharing";
+
 interface ProposalProps {
   onContinue: () => void;
   onPrevious: () => void;
 }
 
 const STORAGE_KEY = "december-voice-progress-v1";
-
-// 1 = original volume
-// 2 = double signal amplitude
-// 3 = triple signal amplitude
 
 const DEFAULT_GAIN = 2;
 
@@ -184,7 +182,9 @@ const Proposal = ({
 }: ProposalProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  // Web Audio API references
+  /* =====================================
+     WEB AUDIO API REFERENCES
+  ===================================== */
 
   const audioContextRef =
     useRef<AudioContext | null>(null);
@@ -198,28 +198,40 @@ const Proposal = ({
   const compressorRef =
     useRef<DynamicsCompressorNode | null>(null);
 
-  // Persistence references
+  /* =====================================
+     PERSISTENCE REFERENCES
+  ===================================== */
 
   const restoredRef = useRef(false);
+
   const lastSavedAt = useRef(0);
 
   const reduceMotion = useReducedMotion();
 
-  // Player state
+  /* =====================================
+     PLAYER STATE
+  ===================================== */
 
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] =
+    useState(false);
 
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] =
+    useState(false);
 
-  const [isBuffering, setIsBuffering] = useState(false);
+  const [isBuffering, setIsBuffering] =
+    useState(false);
 
-  const [isFinished, setIsFinished] = useState(false);
+  const [isFinished, setIsFinished] =
+    useState(false);
 
-  const [currentTime, setCurrentTime] = useState(0);
+  const [currentTime, setCurrentTime] =
+    useState(0);
 
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] =
+    useState(0);
 
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const [playbackRate, setPlaybackRate] =
+    useState(1);
 
   const [volumeGain, setVolumeGain] =
     useState(DEFAULT_GAIN);
@@ -227,7 +239,8 @@ const Proposal = ({
   const [boostAvailable, setBoostAvailable] =
     useState(true);
 
-  const [showVolume, setShowVolume] = useState(false);
+  const [showVolume, setShowVolume] =
+    useState(false);
 
   const [error, setError] = useState("");
 
@@ -246,8 +259,6 @@ const Proposal = ({
     if (!audio) return;
 
     try {
-      // Keep one AudioContext per audio element
-
       if (!audioContextRef.current) {
         const AudioContextClass =
           window.AudioContext ||
@@ -269,11 +280,7 @@ const Proposal = ({
         const compressor =
           context.createDynamicsCompressor();
 
-        // Default volume boost
-
         gain.gain.value = volumeGain;
-
-        // Control excessively loud peaks
 
         compressor.threshold.value = -12;
         compressor.knee.value = 12;
@@ -284,15 +291,20 @@ const Proposal = ({
         const source =
           context.createMediaElementSource(audio);
 
-        // Audio signal chain
+        /* Audio signal chain */
 
         source.connect(gain);
+
         gain.connect(compressor);
+
         compressor.connect(context.destination);
 
         audioContextRef.current = context;
+
         sourceRef.current = source;
+
         gainNodeRef.current = gain;
+
         compressorRef.current = compressor;
 
         audio.volume = 1;
@@ -310,18 +322,19 @@ const Proposal = ({
     } catch {
       setBoostAvailable(false);
 
-      // Fall back to normal audio where possible
-
       audio.volume = 1;
     }
   };
 
-  /* Update audio amplification */
+  /* =====================================
+     VOLUME AMPLIFICATION
+  ===================================== */
 
   const changeVolume = (value: number) => {
     setVolumeGain(value);
 
     const context = audioContextRef.current;
+
     const gain = gainNodeRef.current;
 
     if (context && gain) {
@@ -334,7 +347,7 @@ const Proposal = ({
   };
 
   /* =====================================
-     PERSISTENT LISTENING PROGRESS
+     PERSISTENT PLAYBACK PROGRESS
   ===================================== */
 
   const saveProgress = (
@@ -387,6 +400,7 @@ const Proposal = ({
           savedTime < audio.duration - 1
         ) {
           audio.currentTime = savedTime;
+
           setCurrentTime(savedTime);
         }
       } catch {
@@ -399,7 +413,9 @@ const Proposal = ({
     audio.playbackRate = playbackRate;
   };
 
-  /* Save progress and clean up audio */
+  /* =====================================
+     CLEANUP AND LOCAL PERSISTENCE
+  ===================================== */
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -432,7 +448,9 @@ const Proposal = ({
       audio.pause();
 
       sourceRef.current?.disconnect();
+
       gainNodeRef.current?.disconnect();
+
       compressorRef.current?.disconnect();
 
       if (
@@ -462,13 +480,11 @@ const Proposal = ({
 
     setError("");
 
-    // Initialize during the user interaction.
-    // Important for iOS Safari.
-
     initializeAudioBoost();
 
     if (audio.error) {
       restoredRef.current = false;
+
       audio.load();
     }
 
@@ -477,12 +493,14 @@ const Proposal = ({
     }
 
     setIsFinished(false);
+
     setIsBuffering(true);
 
     try {
       await audio.play();
     } catch (err) {
       setIsPlaying(false);
+
       setIsBuffering(false);
 
       if (
@@ -525,8 +543,13 @@ const Proposal = ({
     audioRef.current?.pause();
 
     setShowVolume(false);
+
     setIsExpanded(false);
   };
+
+  /* =====================================
+     AUDIO SEEKING
+  ===================================== */
 
   const seekTo = (time: number) => {
     const audio = audioRef.current;
@@ -546,6 +569,7 @@ const Proposal = ({
     audio.currentTime = nextTime;
 
     setCurrentTime(nextTime);
+
     setIsFinished(false);
 
     saveProgress(audio, true);
@@ -558,6 +582,10 @@ const Proposal = ({
 
     seekTo(audio.currentTime + seconds);
   };
+
+  /* =====================================
+     PLAYBACK SPEED
+  ===================================== */
 
   const changeSpeed = () => {
     const rates = [0.75, 1, 1.25, 1.5, 2];
@@ -574,6 +602,10 @@ const Proposal = ({
     }
   };
 
+  /* =====================================
+     AUDIO EVENTS
+  ===================================== */
+
   const handleTimeUpdate = () => {
     const audio = audioRef.current;
 
@@ -586,7 +618,9 @@ const Proposal = ({
 
   const handleEnded = () => {
     setIsPlaying(false);
+
     setIsBuffering(false);
+
     setIsFinished(true);
 
     try {
@@ -596,18 +630,24 @@ const Proposal = ({
     }
   };
 
+  /* =====================================
+     NAVIGATION
+  ===================================== */
+
   const handleContinue = () => {
     audioRef.current?.pause();
+
     onContinue();
   };
 
   const handlePrevious = () => {
     audioRef.current?.pause();
+
     onPrevious();
   };
 
   /* =====================================
-     PLAYER UI
+     PLAYER INTERFACE
   ===================================== */
 
   return (
@@ -618,6 +658,7 @@ const Proposal = ({
           : "min-h-dvh justify-center pt-28 pb-12"
       }`}
     >
+
       {/* Persistent audio element */}
 
       <audio
@@ -639,7 +680,9 @@ const Proposal = ({
         onPlay={() => setIsPlaying(true)}
         onPlaying={() => {
           setIsPlaying(true);
+
           setIsBuffering(false);
+
           setError("");
         }}
         onWaiting={() => {
@@ -650,15 +693,20 @@ const Proposal = ({
         onCanPlay={() => setIsBuffering(false)}
         onPause={() => {
           setIsPlaying(false);
+
           setIsBuffering(false);
 
           if (audioRef.current) {
-            saveProgress(audioRef.current, true);
+            saveProgress(
+              audioRef.current,
+              true
+            );
           }
         }}
         onEnded={handleEnded}
         onError={() => {
           setIsBuffering(false);
+
           setIsPlaying(false);
 
           setError(
@@ -669,10 +717,16 @@ const Proposal = ({
 
       <div
         className={`w-full max-w-sm md:max-w-md ${
-          isExpanded ? "flex-1 min-h-[470px]" : ""
+          isExpanded
+            ? "flex-1 min-h-[540px]"
+            : ""
         }`}
       >
-        <AnimatePresence mode="wait" initial={false}>
+
+        <AnimatePresence
+          mode="wait"
+          initial={false}
+        >
 
           {/* =====================================
               INITIAL VOICE NOTE CARD
@@ -693,9 +747,12 @@ const Proposal = ({
                 opacity: 0,
                 scale: reduceMotion ? 1 : 0.96,
               }}
-              transition={{ duration: 0.3 }}
+              transition={{
+                duration: 0.3,
+              }}
               className="text-center"
             >
+
               <p className="text-accent text-[10px] tracking-[0.4em]">
                 THE FINAL CHAPTER
               </p>
@@ -719,6 +776,7 @@ const Proposal = ({
                 }}
                 className="w-full mt-8 p-6 rounded-3xl border border-accent/20 bg-white/5 backdrop-blur-xl shadow-2xl cursor-pointer"
               >
+
                 <div className="relative py-3">
                   <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full" />
 
@@ -734,19 +792,23 @@ const Proposal = ({
                 </p>
 
                 <div className="mx-auto mt-6 w-16 h-16 rounded-full bg-primary border border-accent/30 flex items-center justify-center shadow-xl">
+
                   <Play
                     size={25}
                     fill="currentColor"
                     className="ml-1"
                   />
+
                 </div>
 
                 <p className="text-xs text-accent mt-4">
+
                   {currentTime > 0 && !isFinished
                     ? `Resume from ${formatTime(currentTime)}`
                     : duration > 0
                       ? `${formatTime(duration)} · Voice message`
                       : voiceNote.durationHint}
+
                 </p>
 
               </motion.button>
@@ -763,6 +825,7 @@ const Proposal = ({
                   className="flex items-center gap-2 text-sm text-muted/70 cursor-pointer"
                 >
                   <ArrowLeft size={17} />
+
                   Previous
                 </button>
 
@@ -775,6 +838,7 @@ const Proposal = ({
                 </button>
 
               </div>
+
             </motion.div>
           ) : (
 
@@ -830,7 +894,7 @@ const Proposal = ({
 
               </div>
 
-              {/* Adaptive artwork area */}
+              {/* Adaptive artwork */}
 
               <div
                 className="min-h-0 w-full flex items-center justify-center"
@@ -841,13 +905,14 @@ const Proposal = ({
                 <AlbumArtwork />
               </div>
 
-              {/* Playback information and controls */}
+              {/* Playback controls */}
 
               <div className="w-full shrink-0 flex flex-col gap-3">
 
                 {/* Track title */}
 
                 <div>
+
                   <h1 className="font-heading text-2xl md:text-3xl font-semibold leading-tight">
                     {voiceNote.title}
                   </h1>
@@ -855,9 +920,10 @@ const Proposal = ({
                   <p className="text-xs md:text-sm text-muted/70 mt-1">
                     {voiceNote.sender} · {voiceNote.album}
                   </p>
+
                 </div>
 
-                {/* Compact waveform */}
+                {/* Animated waveform */}
 
                 <Waveform
                   compact
@@ -908,13 +974,14 @@ const Proposal = ({
                     </span>
 
                   </div>
+
                 </div>
 
                 {/* Main playback controls */}
 
                 <div className="flex items-center justify-center gap-10 md:gap-14">
 
-                  {/* Rewind */}
+                  {/* Rewind 15 seconds */}
 
                   <motion.button
                     type="button"
@@ -924,6 +991,7 @@ const Proposal = ({
                     aria-label="Rewind 15 seconds"
                     className="relative p-2 cursor-pointer disabled:opacity-30"
                   >
+
                     <RotateCcw
                       size={30}
                       strokeWidth={1.6}
@@ -932,9 +1000,10 @@ const Proposal = ({
                     <span className="absolute inset-0 flex items-center justify-center text-[9px] pt-1">
                       15
                     </span>
+
                   </motion.button>
 
-                  {/* Play / Pause */}
+                  {/* Play and pause */}
 
                   <motion.button
                     type="button"
@@ -947,6 +1016,7 @@ const Proposal = ({
                     }
                     className="w-16 h-16 flex items-center justify-center cursor-pointer"
                   >
+
                     {isBuffering ? (
                       <LoaderCircle
                         size={34}
@@ -964,9 +1034,10 @@ const Proposal = ({
                         className="ml-1"
                       />
                     )}
+
                   </motion.button>
 
-                  {/* Forward */}
+                  {/* Forward 15 seconds */}
 
                   <motion.button
                     type="button"
@@ -976,6 +1047,7 @@ const Proposal = ({
                     aria-label="Forward 15 seconds"
                     className="relative p-2 cursor-pointer disabled:opacity-30"
                   >
+
                     <RotateCw
                       size={30}
                       strokeWidth={1.6}
@@ -984,6 +1056,7 @@ const Proposal = ({
                     <span className="absolute inset-0 flex items-center justify-center text-[9px] pt-1">
                       15
                     </span>
+
                   </motion.button>
 
                 </div>
@@ -1006,6 +1079,7 @@ const Proposal = ({
                   {/* Listening status */}
 
                   <div className="flex items-center gap-2 text-[11px] text-muted/60">
+
                     <Headphones size={14} />
 
                     {isFinished
@@ -1013,30 +1087,36 @@ const Proposal = ({
                       : isPlaying
                         ? "Now playing"
                         : "Voice message"}
+
                   </div>
 
-                  {/* Volume boost toggle */}
+                  {/* Volume boost */}
 
                   <button
                     type="button"
                     onClick={() =>
-                      setShowVolume((previous) => !previous)
+                      setShowVolume(
+                        (previous) => !previous
+                      )
                     }
                     disabled={!boostAvailable}
                     aria-label="Adjust volume amplification"
                     aria-expanded={showVolume}
                     className="flex items-center gap-1.5 text-xs text-muted cursor-pointer disabled:opacity-40"
                   >
+
                     <Volume2 size={17} />
 
                     {boostAvailable
                       ? `${Math.round(volumeGain * 100)}%`
                       : "100%"}
+
                   </button>
 
-                  {/* Floating volume control */}
+                  {/* Floating volume controls */}
 
                   <AnimatePresence>
+
                     {showVolume && boostAvailable && (
                       <motion.div
                         initial={{
@@ -1084,8 +1164,11 @@ const Proposal = ({
                         />
 
                         <div className="flex justify-between mt-2 text-[10px] text-muted/50">
+
                           <span>0%</span>
+
                           <span>300%</span>
+
                         </div>
 
                         <button
@@ -1098,7 +1181,20 @@ const Proposal = ({
 
                       </motion.div>
                     )}
+
                   </AnimatePresence>
+
+                </div>
+
+                {/* =====================================
+                    FIREBASE PLAYBACK SHARING
+                ===================================== */}
+
+                <div className="rounded-xl border border-accent/10 bg-white/[0.03] px-3 py-2">
+
+                  <AudioProgressSharing
+                    audioRef={audioRef}
+                  />
 
                 </div>
 
@@ -1109,6 +1205,7 @@ const Proposal = ({
                     role="alert"
                     className="text-center text-xs text-muted"
                   >
+
                     {error}
 
                     <button
@@ -1118,6 +1215,7 @@ const Proposal = ({
                     >
                       Retry
                     </button>
+
                   </div>
                 )}
 
@@ -1132,6 +1230,7 @@ const Proposal = ({
                       : "bg-white/5 border-white/10 text-muted/80"
                   }`}
                 >
+
                   {isFinished
                     ? "One little thing more"
                     : "Continue whenever you're ready"}
@@ -1148,8 +1247,11 @@ const Proposal = ({
 
             </motion.div>
           )}
+
         </AnimatePresence>
+
       </div>
+
     </section>
   );
 };

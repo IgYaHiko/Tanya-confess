@@ -15,6 +15,10 @@ interface PuppyProps {
   happy?: boolean;
 }
 
+interface EndingPuppiesProps {
+  onLetterOpened?: () => void;
+}
+
 /* =====================================
    ANIMATED PUPPY CHARACTER
 ===================================== */
@@ -460,6 +464,7 @@ const FloatingHearts = () => {
 
   return (
     <div className="absolute inset-0 pointer-events-none">
+
       {Array.from({ length: 4 }).map((_, index) => (
         <motion.span
           key={index}
@@ -489,6 +494,7 @@ const FloatingHearts = () => {
           ♥
         </motion.span>
       ))}
+
     </div>
   );
 };
@@ -528,6 +534,7 @@ const SpeechBubble = ({
       }}
       className="relative w-full rounded-xl md:rounded-2xl bg-[#f5e6d0] px-3 py-3 md:px-5 md:py-4 shadow-xl border border-[#d8b486]/50 text-center"
     >
+
       {happy ? (
         <>
           {/* RIGHT PUPPY MESSAGE */}
@@ -577,6 +584,7 @@ const SpeechBubble = ({
             <Mail size={13} />
 
             Open letter
+
           </motion.button>
         </>
       )}
@@ -590,6 +598,7 @@ const SpeechBubble = ({
             : "left-[30%]"
         }`}
       />
+
     </motion.div>
   );
 };
@@ -598,15 +607,31 @@ const SpeechBubble = ({
    FIXED BOTTOM PUPPIES
 ===================================== */
 
-export default function EndingPuppies() {
+export default function EndingPuppies({
+  onLetterOpened,
+}: EndingPuppiesProps) {
   const reduceMotion = useReducedMotion();
 
   const [isLetterOpen, setIsLetterOpen] =
     useState(false);
 
+  /* =====================================
+     OPEN PERSONAL LETTER
+  ===================================== */
+
   const handleOpenLetter = () => {
+    // Open the existing letter modal.
+
     setIsLetterOpen(true);
+
+    // Notify the parent Ending component.
+    // This only updates local React state.
+    // No Firebase request is made here.
+
+    onLetterOpened?.();
   };
+
+  /* Close personal letter */
 
   const handleCloseLetter = () => {
     setIsLetterOpen(false);
@@ -636,6 +661,7 @@ export default function EndingPuppies() {
           }}
           className="absolute bottom-0 left-2 md:left-8 lg:left-12 flex flex-col items-start w-[43vw] max-w-[155px] md:max-w-[220px]"
         >
+
           {/* Left dialogue */}
 
           <SpeechBubble
@@ -646,8 +672,11 @@ export default function EndingPuppies() {
           {/* Puppy holding the envelope */}
 
           <div className="w-[100px] sm:w-[125px] md:w-[165px] lg:w-[180px] mt-2">
+
             <Puppy />
+
           </div>
+
         </motion.div>
 
         {/* RIGHT PUPPY */}
@@ -668,6 +697,7 @@ export default function EndingPuppies() {
           }}
           className="absolute bottom-0 right-2 md:right-8 lg:right-12 flex flex-col items-end w-[43vw] max-w-[155px] md:max-w-[220px]"
         >
+
           {/* Right dialogue */}
 
           <SpeechBubble happy />
@@ -675,10 +705,13 @@ export default function EndingPuppies() {
           {/* Happy puppy */}
 
           <div className="relative w-[100px] sm:w-[125px] md:w-[165px] lg:w-[180px] mt-2">
+
             <FloatingHearts />
 
             <Puppy happy />
+
           </div>
+
         </motion.div>
 
       </div>
@@ -689,6 +722,7 @@ export default function EndingPuppies() {
         isOpen={isLetterOpen}
         onClose={handleCloseLetter}
       />
+
     </>
   );
 }
